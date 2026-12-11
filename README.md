@@ -118,3 +118,12 @@ Environment variables (see `.env.example`): `BOT_TOKEN`, `COINGECKO_API_KEY` (op
 3. **Built on Solana**: watch notes are recorded on-chain (memo transactions, devnet), tying the agent's outputs to Solana as the source of truth.
 4. **Robust data plumbing**: graceful Coingecko rate-limit handling with cache — designed for the free tier, one env-var switch to the Analyst plan.
 5. **Verifiable**: dry-run REPL + committed logs reproduce every command's output without any credentials.
+
+
+## Web dashboard (`dashboard/`)
+A dependency-free dark-theme screener UI (open `dashboard/index.html` or `python3 -m http.server` in `dashboard/`): long-tail coin cards with scores & sparklines, plus a Solana on-chain tab (devnet memo notes). Reads `dashboard/data.csv` (analytics output sample) or live Coingecko public endpoints.
+
+## Submission content
+- `content-pitch.md` — product pitch
+- `submission-form-draft.md` — draft answers for the Superteam submission form
+- `video-script.md` — 3-minute demo script (EN voiceover + ID translation)

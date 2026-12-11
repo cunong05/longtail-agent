@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LongTail Scout — long-tail screener</title>
+<style>
+:root{--bg:#0b0e14;--card:#12161f;--line:#1f2532;--txt:#e6e9f0;--dim:#8b93a5;--acc:#14f195;--acc2:#9945ff;--up:#14f195;--dn:#ff5c7a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font:15px/1.5 system-ui,-apple-system,sans-serif;padding:16px;max-width:760px;margin:0 auto}
+h1{font-size:1.25rem;display:flex;align-items:center;gap:8px}
+h1 .dot{width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 10px var(--acc)}
+.sub{color:var(--dim);font-size:.8rem;margin:2px 0 14px}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tabs button{flex:1;padding:10px;border:1px solid var(--line);background:var(--card);color:var(--dim);border-radius:10px;font-weight:600;cursor:pointer}
+.tabs button.on{color:var(--txt);border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;display:flex;gap:12px;align-items:center}
+.coin{flex:1;min-width:0}
+.coin .nm{font-weight:700;font-size:.95rem}
+.coin .sym{color:var(--dim);font-size:.75rem;margin-left:4px}
+.coin .px{color:var(--dim);font-size:.8rem;margin-top:2px}
+.coin .score{display:inline-block;margin-top:6px;padding:2px 8px;border-radius:999px;font-size:.72rem;font-weight:700;background:rgba(20,241,149,.12);color:var(--acc)}
+.chg{font-weight:700;font-size:.85rem;min-width:56px;text-align:right}
+.chg.up{color:var(--up)}.chg.dn{color:var(--dn)}
+svg.spark{width:90px;height:36px;flex-shrink:0}
+svg.spark polyline{fill:none;stroke:var(--acc);stroke-width:1.6}
+svg.spark.dn polyline{stroke:var(--dn)}
+.note{color:var(--dim);font-size:.75rem;margin-top:6px}
+.sol .card{flex-direction:column;align-items:stretch;gap:6px}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:.78rem;color:var(--txt);word-break:break-all}
+button.act{background:var(--acc2);border:0;color:#fff;padding:8px 12px;border-radius:8px;font-weight:700;cursor:pointer;font-size:.82rem}
+button.act:disabled{opacity:.5}
+#solLog{font-size:.8rem;color:var(--dim)}
+.tx a{color:var(--acc);word-break:break-all}
+footer{margin-top:18px;text-align:center}
+footer a{color:var(--dim)}
+@media(max-width:480px){svg.spark{width:64px}.card{padding:10px}}
+</style>
+</head>
+<body>
+<h1><span class="dot"></span>LongTail Scout</h1>
+<div class="sub">long-tail screener · data by <a href="https://www.coingecko.com/en/api" style="color:var(--dim)">Coingecko API</a> · demo</div>
+<div class="tabs">
+  <button id="t-coins" class="on" onclick="tab('coins')">Long-tail coins</button>
+  <button id="t-sol" onclick="tab('sol')">Solana on-chain</button>
+</div>
+
+<div id="view-coins">
+  <div id="list">Loading…</div>
+  <div class="note" id="srcNote"></div>
+</div>
+
+<div id="view-sol" class="sol" style="display:none">
+  <div class="card">
+    <div class="nm">Devnet wallet (ephemeral)</div>
+    <div class="mono" id="wallet">—</div>
+    <div class="mono" id="bal">balance: —</div>
+    <button class="act" id="bWallet" onclick="newWallet()">Generate devnet wallet</button>
+    <button class="act" id="bMemo" onclick="sendMemo()" disabled>Airdrop 0.1 SOL + send memo note</button>
+    <div id="solLog"></div>
+    <div class="note">Devnet only — no real funds. Memo is written as an on-chain note; verify on Solana Explorer (devnet).</div>
+  </div>
+</div>
+
+<footer><a href="https://www.coingecko.com/en/api">Data by Coingecko API</a></footer>
+
+<script src="https://unpkg.com/@solana/web3.js@1.95.3/lib/index.iife.min.js"></script>
+<script>
+'use strict';
+// ---------- tabs ----------
+function tab(t){
+  document.getElementById('t-coins').classList.toggle('on',t==='coins');
+  document.getElementById('t-sol').classList.toggle('on',t==='sol');
+  document.getElementById('view-coins').style.display = t==='coins'?'':'none';
+  document.getElementById('view-sol').style.display = t==='sol'?'':'none';
+}
+
+// ---------- data: Coingecko public (cache 10 min) + CSV placeholder fallback ----------
+const CG_URL = 'https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&category=solana-ecosystem&order=market_cap_desc&per_page=30&page=1&sparkline=true&price_change_percentage=24h';
+const CACHE_KEY='lts_cache', CACHE_TTL=10*60*1000;
+const fmt=n=>n>=1?'$'+n.toLocaleString('en-US',{maximumFractionDigits:2}):'$'+n.toPrecision(3);
+const esc=s=>s.replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));
+
+function scoreCoin(c){ // transparent heuristic for the demo ranking
+  const chg=c.price_change_percentage_24h||0, spark=c.sparkline_in_7d?.price||[];
+  const s7=spark.length? (spark[spark.length-1]/spark[0]-1)*100 : 0;
+  const vol=c.total_volume/Math.max(c.market_cap,1);
+  let sc=50 + Math.max(-20,Math.min(25,chg*1.5)) + Math.max(-15,Math.min(15,s7/4)) + Math.min(15,vol*200);
+  return Math.round(Math.max(1,Math.min(99,sc)));
+}
+
+function sparkline(prices,up){
+  if(!prices||prices.length<2) return '';
+  const pts=prices.filter(v=>v!=null); const w=90,h=36,pad=3;
+  const min=Math.min(...pts),max=Math.max(...pts),rng=(max-min)||1;
+  const d=pts.map((v,i)=>`${(pad+i*(w-2*pad)/(pts.length-1)).toFixed(1)},${(h-pad-(v-min)/rng*(h-2*pad)).toFixed(1)}`).join(' ');
+  return `<svg class="spark${up?'':' dn'}" viewBox="0 0 ${w} ${h}"><polyline points="${d}"/></svg>`;
+}
+
+function render(list,src){
+  document.getElementById('list').innerHTML = list.map(c=>{
+    const up=(c.price_change_percentage_24h||0)>=0;
+    return `<div class="card"><div class="coin"><div class="nm">${esc(c.name)}<span class="sym">${c.symbol?.toUpperCase()}</span></div>
+    <div class="px">${fmt(c.current_price)} · MC $${(c.market_cap/1e6).toFixed(1)}M</div>
+    <span class="score">score ${c.score}</span></div>
+    <svg class="spark${up?'':' dn'}" style="display:none"></svg>
+    <span style="width:90px;flex-shrink:0">${sparkline(c._spark,up)}</span>
+    <div class="chg ${up?'up':'dn'}">${up?'+':''}${(c.price_change_percentage_24h||0).toFixed(1)}%</div></div>`;
+  }).join('');
+  document.getElementById('srcNote').textContent = src;
+}
+
+async function load(){
+  const el=document.getElementById('list');
+  try{
+    const cached=JSON.parse(localStorage.getItem(CACHE_KEY)||'null');
+    if(cached && Date.now()-cached.t < CACHE_TTL){ return render(cached.data,'cached · refreshed '+new Date(cached.t).toLocaleTimeString()); }
+    el.textContent='Fetching live long-tail data from Coingecko…';
+    const r=await fetch(CG_URL,{headers:{accept:'application/json'}});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const raw=await r.json();
+    const data=raw.map(c=>({...c,score:scoreCoin(c),_spark:(c.sparkline_in_7d?.price||[]).filter((_,i)=>i%4===0)}))
+      .sort((a,b)=>b.score-a.score);
+    localStorage.setItem(CACHE_KEY,JSON.stringify({t:Date.now(),data}));
+    render(data,'live · Coingecko public API · '+new Date().toLocaleTimeString());
+  }catch(e){
+    const csv=await (await fetch('data.csv')).text();
+    const rows=csv.trim().split('\n').slice(1).map(l=>l.match(/^("[^"]*"|[^,]*),("[^"]*"|[^,]*),("[^"]*"|[^,]*),("[^"]*"|[^,]*),("[^"]*"|[^,]*),("[^"]*"|[^,]*)$/));
+    const data=rows.filter(Boolean).map(m=>{
+      const spark=m[6].replace(/"/g,'').split(',').map(Number);
+      return {name:m[2].replace(/"/g,''),symbol:m[1].replace(/"/g,''),current_price:+m[3].replace(/"/g,''),
+        price_change_percentage_24h:+m[4].replace(/"/g,''),market_cap:5e6,score:+m[5].replace(/"/g,''),_spark:spark};
+    });
+    render(data,'fallback placeholder CSV (data.csv) — Coingecko unavailable: '+e.message);
+  }
+}
+load();
+
+// ---------- Solana devnet tab (dummy wallet + memo tx) ----------
+let kp=null,conn=null;
+function log(html){document.getElementById('solLog').innerHTML=html;}
+async function newWallet(){
+  try{
+    conn=new solanaWeb3.Connection(solanaWeb3.clusterApiUrl('devnet'),'confirmed');
+    kp=solanaWeb3.Keypair.generate();
+    document.getElementById('wallet').textContent=kp.publicKey.toBase58();
+    document.getElementById('bMemo').disabled=false;
+    const bal=await conn.getBalance(kp.publicKey);
+    document.getElementById('bal').textContent='balance: '+(bal/1e9)+' SOL';
+    log('Ephemeral devnet wallet generated — keypair kept in memory only, never sent anywhere.');
+  }catch(e){log('Wallet error: '+e.message);}
+}
+async function sendMemo(){
+  if(!kp) return;
+  document.getElementById('bMemo').disabled=true;
+  try{
+    log('Requesting devnet airdrop…');
+    const sigA=await conn.requestAirdrop(kp.publicKey,0.1*solanaWeb3.LAMPORTS_PER_SOL);
+    await conn.confirmTransaction(sigA,'confirmed');
+    const ix=solanaWeb3.ComputeBudgetProgram.setComputeUnitPrice({microLamports:1}); // keep tx simple
+    const memo=new solanaWeb3.TransactionInstruction({keys:[],programId:new solanaWeb3.PublicKey('MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcH'),
+      data:Buffer.from('LongTail Scout demo note '+new Date().toISOString(),'utf8')});
+    const tx=new solanaWeb3.Transaction().add(ix,memo);
+    const sig=await solanaWeb3.sendAndConfirmTransaction(conn,tx,[kp]);
+    log(`<span class="tx">Memo on-chain ✅ <a href="https://explorer.solana.com/tx/${sig}?cluster=devnet" target="_blank">tx ${sig.slice(0,16)}… (devnet explorer)</a></span>`);
+  }catch(e){
+    log('Airdrop/tx failed ('+e.message+'). Devnet faucets are rate-limited — the memo step retries cleanly; wallet address stays valid.');
+  }
+  document.getElementById('bMemo').disabled=false;
+}
+</script>
+</body>
+</html>
