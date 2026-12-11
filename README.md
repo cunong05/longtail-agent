@@ -127,3 +127,6 @@ A dependency-free dark-theme screener UI (open `dashboard/index.html` or `python
 - `content-pitch.md` — product pitch
 - `submission-form-draft.md` — draft answers for the Superteam submission form
 - `video-script.md` — 3-minute demo script (EN voiceover + ID translation)
+
+## Walk-forward analytics (`analytics/`)
+Independent momentum-liquidity study (200 tokens × 90d, walk-forward weekly rebalance, BTC benchmark). Honest result: in the extreme bear window the top-10 momentum strategy -48.8% vs BTC -47.2% (-3.03 pp) — evidence that long-tail momentum needs a regime filter; methodology & charts in `analytics/ANALYTICS.md`, `out/equity_curves.png`, `out/weekly_returns.png`.

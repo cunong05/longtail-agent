@@ -1,0 +1,10 @@
+{
+ "periods": 7,
+ "universe": 200,
+ "strategy_total_pct": -48.82,
+ "btc_total_pct": -47.22,
+ "outperformance_pct": -3.03,
+ "strategy_mean_weekly_pct": -8.83,
+ "btc_mean_weekly_pct": -8.204,
+ "weeks_beating_btc": "4/7"
+}
