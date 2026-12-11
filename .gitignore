@@ -1,0 +1,6 @@
+node_modules/
+.env
+.solana-key.json
+devnet-keypair.json
+backtest/.venv/
+__pycache__/

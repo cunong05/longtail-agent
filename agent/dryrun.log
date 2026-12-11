@@ -1,0 +1,82 @@
+
+>>> /scan
+(node:1905044) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+🔍 Long-tail movers (rank 500-3000)
+
+*Apro* (AT) #571
+  Price: $0.082787  24h: +89.11%
+  24h vol: $24.77M | Mcap: $26.19M
+
+*Infinity Gaming* ($INF8) #738
+  Price: $0.089939  24h: -66.88%
+  24h vol: $5.2K | Mcap: $17.99M
+
+*Power Protocol* (POWER) #585
+  Price: $0.122796  24h: +66.06%
+  24h vol: $43.75M | Mcap: $25.78M
+
+*WOO* (WOO) #599
+  Price: $0.01375124  24h: +36.64%
+  24h vol: $27.39M | Mcap: $25.50M
+
+*Portal* (PORTAL) #702
+  Price: $0.02195118  24h: +20.34%
+  24h vol: $27.08M | Mcap: $19.60M
+
+*Tradr 2X Long SNDK Daily ETF Tokenized Stock (Reality)* (RSNXX) #663
+  Price: $14  24h: -16.28%
+  24h vol: $2.90M | Mcap: $21.57M
+
+*Nesa* (NES) #505
+  Price: $0.101627  24h: +12.23%
+  24h vol: $6.64M | Mcap: $30.88M
+
+*UMA* (UMA) #675
+  Price: $0.225407  24h: +12.22%
+  24h vol: $49.76M | Mcap: $20.80M
+
+*Initia* (INIT) #509
+  Price: $0.137069  24h: -12.19%
+  24h vol: $32.39M | Mcap: $30.37M
+
+*Metaplex* (MPLX) #705
+  Price: $0.04127051  24h: -11.99%
+  24h vol: $5.48M | Mcap: $19.41M
+
+
+
+>>> /risiko jupiter-exchange-solana
+⚠️ Risk check: *Jupiter*
+Liquidity score: 56/100 (Vol/Mcap: 5.67%)
+Volatility (30d ann.): 24%
+7d: -16.56%
+Verdict: 🟢 liquidity acceptable
+
+>>> /coin sogni-ai
+📈 Coin profile: *Sogni AI* (SOGNI)
+Rank: #763
+Price: $0.00409385
+Mcap: $17.04M
+24h vol: $135.0K (Vol/Mcap: 0.79%)
+24h: +3.54% | 7d: +22.75%
+From ATH: -48.45%
+Volatility (30d ann.): 30%
+
+>>> /bandingkan raydium orca
+⚖️ Compare: raydium vs orca
+
+*Raydium* (RAY) #114
+  Price: $1.15 | Mcap: $311.12M | 24h vol: $11.93M
+  24h: -4.31% | Liquidity score: 49/100
+
+*Orca* (ORCA) #318
+  Price: $0.99353 | Mcap: $60.41M | 24h vol: $5.96M
+  24h: -4.06% | Liquidity score: 62/100
+
+>>> /watch metaplex
+[solana] airdrop failed (devnet faucet may be dry): 410 Gone:  {"jsonrpc":"2.0","error":{"code": 410, "message":"The RPC faucet is closed on this cluster. Request test SOL at https://faucet.solana.com"}, "id": "37b19094-cf43-46ea-95e9-62fd69d9a3b8" } 
+
+📝 On-chain note prepared (devnet funds unavailable for this wallet):
+   {"app":"LongTailAgent","v":1,"watch":"metaplex","price":0.04127051,"mcap":19411075,"rank":705,"ts":"2026-12-11T07:18:19.589Z"}
+   Payer: 9p4Sk979ddt8eWS6AL8TZi6p5t9MoEd9kyP9msVMrRN4

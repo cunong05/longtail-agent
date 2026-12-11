@@ -1,0 +1,28 @@
+{
+  "generated": "2026-12-11T07:17:37.724667+00:00",
+  "universe_sampled": 200,
+  "analyzed": 199,
+  "median_90d_return_pct": -35.65,
+  "top5": [
+    [
+      "sogni-ai",
+      406.54
+    ],
+    [
+      "hybridge",
+      106.32
+    ],
+    [
+      "antseed",
+      105.85
+    ],
+    [
+      "epic-cash",
+      95.77
+    ],
+    [
+      "tread-fi",
+      65.67
+    ]
+  ]
+}
