@@ -19,11 +19,11 @@ Retail traders are blind to the Solana long tail. Aggregators cover the top 100 
 
 **How did you build it? (tech stack)**
 
-- **Telegram bot** (Python, long polling) as the interface — traders already live there, no new app to install.
+- **Telegram bot** (Node.js, telegraf, long polling) as the interface — traders already live there, no new app to install.
 - **Coingecko API** as the single data spine: market ranks, price/volume history, OHLCV, and category metadata covering 21,000+ coins — the only source with depth at rank 500–3,000.
 - **Persistent history cache**: coins that drop out of the rankings keep their candles on disk, so scans and backtests include the tail that died — an explicit anti-survivorship-bias store.
 - **Rules layer** on top of the endpoints: volume-spike detection (current volume vs trailing 7-day average), risk heuristics (liquidity floor, pool age, gap patterns), and comparison scoring for `/compare`.
-- **Solana devnet memo program** for `/watch`: the agent writes the token address and the user's note as an on-chain memo transaction, returning a signature and Explorer link.
+- **Solana devnet memo program** for `/watch`: the agent prepares the token snapshot and note as an on-chain memo transaction (SPL Memo v2 on devnet); with a funded devnet wallet it broadcasts and returns the signature, otherwise it returns the exact memo payload ready to send.
 - **Momentum backtest engine**: same rules over a 200-coin long-tail universe, dual reporting with per-round-trip fee and slippage assumptions printed beside every result.
 
 **Why Solana?**
@@ -36,7 +36,7 @@ Only Coingecko covers the tail with real depth: 21,000+ coins, historical prices
 
 **What was built during the hackathon window (1–15 Dec)?**
 
-Everything: the bot, the cache layer, the spike/risk/comparison rules, the devnet memo watchlist, and the backtest engine were all built from zero during the window. The README describes the full feature list with run instructions.
+Everything: the bot, the cache layer, the spike/risk/comparison rules, the devnet memo watchlist, the backtest & analytics engines, and the web dashboard were all built during the window. The README describes the full feature list with run instructions.
 
 **Run instructions (judge POV):**
 
@@ -45,12 +45,14 @@ Everything: the bot, the cache layer, the spike/risk/comparison rules, the devne
 3. `python bot.py` — then in Telegram: `/scan`, `/coin <ticker>`, `/compare A B C`, `/risk <ticker>`, `/watch <ticker> <note>`.
 4. Optional: run `python backtest.py` to reproduce the momentum backtest report.
 
-**Demo video:** [link — paste setelah video siap]
-**Repository:** [link — paste setelah GitHub push]
+**Demo video:** https://youtube.com/shorts/VvxmixzbPfA
+**Repository:** https://github.com/cunong05/longtail-agent
 
 ---
 
 ### Checklist sebelum submit (pemilik akun)
 - [ ] Ganti placeholder video & repo
 - [ ] Pastikan fitur di form = fitur yang benar-benar ada di demo
-- [ ] Submit di listing AI Agents sebelum 15 Des 2026 23:59 UTC
+- [x] Video: youtube.com/shorts/VvxmixzbPfA
+- [x] Repo: github.com/cunong05/longtail-agent
+- [ ] Submit di listing AI Agents track sebelum 15 Des
